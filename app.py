@@ -9,9 +9,7 @@ from langchain.schema import HumanMessage, AIMessage
 # Load environment variables
 load_dotenv()
 
-# ----------------------
 # STREAMLIT PAGE SETTINGS
-# ----------------------
 st.set_page_config(
     page_title="Avika Chatbot",
     layout="centered"
@@ -20,15 +18,13 @@ st.set_page_config(
 st.title("Avika Chatbot")
 st.subheader("Built with Streamlit, LangChain & Groq (Free)")
 
-# ----------------------
 # SESSION STATE INIT
-# ----------------------
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = []
 
 if "conversation" not in st.session_state:
     llm_groq = ChatGroq(
-        groq_api_key=os.getenv("GROQ_API_KEY"),
+        groq_api_key=os.getenv("GROQ_API_KEY") or st.secrets["GROQ_API_KEY"],
         model_name="llama3-70b-8192",  # Free Groq model
         temperature=0.7
     )
@@ -41,9 +37,7 @@ if "conversation" not in st.session_state:
         verbose=False
     )
 
-# ----------------------
 # DISPLAY CHAT HISTORY
-# ----------------------
 for message in st.session_state.chat_history:
     if isinstance(message, HumanMessage):
         with st.chat_message("user"):
@@ -52,9 +46,7 @@ for message in st.session_state.chat_history:
         with st.chat_message("assistant"):
             st.write(message.content)
 
-# ----------------------
 # CHAT INPUT HANDLING
-# ----------------------
 user_input = st.chat_input("Type your message here...")
 
 if user_input:
@@ -70,9 +62,7 @@ if user_input:
 
     st.session_state.chat_history.append(AIMessage(content=response))
 
-# ----------------------
 # SIDEBAR OPTIONS
-# ----------------------
 with st.sidebar:
     st.title("Options")
 
@@ -80,7 +70,7 @@ with st.sidebar:
         st.session_state.chat_history = []
 
         llm_groq = ChatGroq(
-            groq_api_key=os.getenv("GROQ_API_KEY"),
+            groq_api_key=os.getenv("GROQ_API_KEY") or st.secrets["GROQ_API_KEY"],
             model_name="llama3-70b-8192",
             temperature=0.7
         )
